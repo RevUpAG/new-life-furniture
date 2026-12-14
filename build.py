@@ -285,7 +285,7 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
 </html>'''
 
 BUSINESS_SCHEMA = {
-    "@type": "HomeAndConstructionBusiness", "@id": SITE + "/#business", "name": BIZ["name"],
+    "@type": ["Organization", "HomeAndConstructionBusiness"], "@id": SITE + "/#business", "name": BIZ["name"],
     "url": SITE + "/", "logo": SITE + "/img/logo.png", "image": SITE + "/img/og.jpg",
     "telephone": BIZ["tel"], "email": BIZ["email"],
     "address": {"@type": "PostalAddress", "streetAddress": BIZ["street"], "addressLocality": BIZ["city"],
@@ -397,7 +397,7 @@ SERVICES = [
        ("Can you reupholster booths without closing the restaurant for long?", "Let us know your schedule and we'll discuss a plan that keeps downtime to a minimum.")],
   related=[R_COM, R_REUP, R_OUT]),
  dict(path="/marine/", crumb="Marine Upholstery", service="Marine upholstery",
-  title="Marine Upholstery Miami | Boat & Yacht Seating | New Life Furniture Mfg.",
+  title="Marine & Boat Upholstery Miami | New Life Furniture Mfg.",
   desc="Marine upholstery in Miami and South Florida: boat seats, yacht cushions, and benches in marine-grade vinyl and outdoor fabrics. Request a free estimate.",
   h1="Marine upholstery for boats and yachts",
   lead="Sun, salt, and water are hard on boat seating. We reupholster and fabricate seats, cushions, and benches for boats and yachts using marine-grade materials made for South Florida conditions.",
@@ -489,7 +489,7 @@ def home():
 {testimonials()}
 <section class="section"><div class="wrap narrow"><p class="eyebrow">FAQ</p><h2>Questions we hear often</h2>{faq(faqs)}</div></section>
 {final_cta()}'''
-    return page("/", "Furniture Reupholstery & Custom Upholstery Miami | New Life Furniture Mfg.",
+    return page("/", "Furniture Reupholstery Miami | New Life Furniture Mfg.",
                 "Miami upholstery workshop, 30+ years. Furniture reupholstery, custom booths, marine upholstery, outdoor cushions, and draperies. Free estimates.",
                 body, None, [faq_schema(faqs)], preload="hero", preload_sizes="100vw")
 
@@ -504,7 +504,10 @@ def projects():
     body = f'''<section class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Projects</span></nav>
 <h1>Our projects</h1><p class="lead">A selection of residential, commercial, marine, and drapery work by New Life Furniture Mfg. across South Florida.</p>{cta_row()}</div></section>{secs}{final_cta("Have a project like these?")}'''
     return page("/projects/", "Upholstery Projects & Gallery | New Life Furniture Mfg. Miami",
-                "See reupholstery, custom booth, commercial, marine, outdoor cushion, and drapery projects completed by New Life Furniture Mfg. in South Florida.", body, "Projects")
+                "See reupholstery, custom booth, commercial, marine, outdoor cushion, and drapery projects completed by New Life Furniture Mfg. in South Florida.", body, "Projects",
+                [{"@type": "ItemList", "@id": SITE + "/projects/#projects", "name": "Upholstery projects by " + BIZ["name"],
+                  "itemListElement": [{"@type": "ListItem", "position": i, "name": a, "url": f"{SITE}/img/{n}.webp"}
+                                      for i, (n, a) in enumerate((x for _, g in groups for x in g), 1)]}])
 
 def about():
     body = f'''<section class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>About</span></nav>
