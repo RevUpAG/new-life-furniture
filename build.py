@@ -269,7 +269,7 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">Skip to content</a>
-{"" if noindex else f'<a class="lang-bar" href="/es{path}" hreflang="es" lang="es">¿Hablas español? <b>Ver página en español</b></a>'}
+{"" if noindex else f'<div class="lang-bar" lang="es"><span>¿Hablas español?</span><a class="lang-btn" href="/es{path}" hreflang="es" data-ev="lang">Ver en español</a></div>'}
 <header class="site-header"><div class="wrap header-in">
   <a class="logo" href="/" aria-label="New Life Furniture Mfg. home"><img src="/img/logo.png" width="768" height="294" alt="New Life Furniture Mfg."></a>
   <nav class="nav" aria-label="Main"><ul id="menu">{nav}</ul></nav>
@@ -577,7 +577,8 @@ def tr_ld(o, path):
 def to_es(path, page_html):
     out = []
     page_html = page_html.replace(WA_TEXT, WA_TEXT_ES)
-    page_html = re.sub(r'<a class="lang-bar".*?</a>', "", page_html)
+    page_html = page_html.replace(f'<div class="lang-bar" lang="es"><span>¿Hablas español?</span><a class="lang-btn" href="/es{path}" hreflang="es" data-ev="lang">Ver en español</a></div>',
+                                  f'<div class="lang-bar" lang="en"><span>Prefer English?</span><a class="lang-btn" href="@{path}" hreflang="en" data-ev="lang">View in English</a></div>')
     page_html = page_html.replace(f'<a class="lang" href="/es{path}" hreflang="es" lang="es">Español</a>', f'<a class="lang" href="@{path}" hreflang="en" lang="en">English</a>')
     for tok in re.split(r'(<script.*?</script>|<!--.*?-->|<[^>]+>)', page_html, flags=re.S):
         if tok.startswith('<script type="application/ld+json">'):
@@ -588,7 +589,7 @@ def to_es(path, page_html):
                 is_text = not tok.startswith("<meta") or re.search(r'name="description"|property="og:(title|description)"', tok)
                 tok = ES_ATTRS.sub(lambda m: f'{m[1]}="{tr(m[2]).replace(chr(34), "&quot;")}"' if is_text and not (m[1] == "content" and not tok.startswith("<meta")) else m[0], tok)
                 tok = re.sub(r'(<a\b[^>]*\bhref=")/', r'\1/es/', tok).replace('href="@/', 'href="/')
-        elif tok != "English": tok = tr(tok)
+        elif tok not in ("English", "Prefer English?", "View in English"): tok = tr(tok)
         out.append(tok)
     h = "".join(out)
     for a, b in (('<html lang="en">', '<html lang="es">'), (f'rel="canonical" href="{SITE}{path}"', f'rel="canonical" href="{SITE}/es{path}"'),
