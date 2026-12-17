@@ -1,9 +1,14 @@
+// Page language: script messages in English or Spanish
+const ES = document.documentElement.lang === 'es', L = (en, es) => ES ? es : en;
+
 // Mobile menu
 const btn = document.querySelector('.menu-btn'), nav = document.querySelector('.nav');
 btn.addEventListener('click', () => {
   const open = btn.getAttribute('aria-expanded') !== 'true';
-  btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  nav.classList.toggle('open', open); document.body.style.overflow = open ? 'hidden' : '';
+  btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? L('Close menu', 'Cerrar menú') : L('Open menu', 'Abrir menú'));
+  nav.classList.toggle('open', open);
+  nav.style.top = open ? document.querySelector('.site-header').getBoundingClientRect().bottom + 'px' : '';  // clears the language bar
+  document.body.style.overflow = open ? 'hidden' : '';
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && nav.classList.contains('open')) { btn.click(); btn.focus(); } });
 document.getElementById('yr').textContent = new Date().getFullYear();
@@ -61,8 +66,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 // Analytics: contact clicks -> dataLayer (GTM forwards to GA4 / Google Ads). No personal data is pushed.
 window.dataLayer = window.dataLayer || [];
 document.addEventListener('click', ev => {
-  const a = ev.target.closest('a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]');
-  if (a) dataLayer.push({event: a.href.startsWith('tel:') ? 'click_call' : a.href.startsWith('mailto:') ? 'click_email' : 'click_whatsapp', click_location: a.dataset.ev || 'other'});
+  const a = ev.target.closest('a[href^="tel:"],a[href^="sms:"],a[href^="mailto:"],a[href^="https://wa.me/"]');
+  if (a) dataLayer.push({event: a.href.startsWith('tel:') ? 'click_call' : a.href.startsWith('sms:') ? 'click_sms' : a.href.startsWith('mailto:') ? 'click_email' : 'click_whatsapp', click_location: a.dataset.ev || 'other'});
 });
 
 // Keep Google Ads click IDs for 90 days so a lead submitted on a later visit is still attributed.
@@ -88,11 +93,11 @@ document.querySelectorAll('.lead-form').forEach(form => {
     ev.preventDefault();
     if (form.dataset.sent) return;                 // one lead per page view: no duplicate conversions
     const f = form.elements; let first = null;
-    [[f.name, v => v.trim().length > 1, 'Please enter your name.'],
-     [f.phone, v => v.replace(/\D/g, '').length >= 10, 'Please enter a valid phone number.'],
-     [f.email, v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Please enter a valid email address.']]
+    [[f.name, v => v.trim().length > 1, L('Please enter your name.', 'Escribe tu nombre.')],
+     [f.phone, v => v.replace(/\D/g, '').length >= 10, L('Please enter a valid phone number.', 'Escribe un teléfono válido.')],
+     [f.email, v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), L('Please enter a valid email address.', 'Escribe un correo válido.')]]
       .forEach(([el, ok, msg]) => { clearErr(el); if (!ok(el.value)) { showErr(el, msg); first = first || el; } });
-    if (first) { first.focus(); status.className = 'form-status bad'; status.textContent = 'Please check the highlighted fields.'; return; }
+    if (first) { first.focus(); status.className = 'form-status bad'; status.textContent = L('Please check the highlighted fields.', 'Revisa los campos marcados.'); return; }
     if (f._gotcha.value) return;                   // honeypot: silently drop bots
 
     KEYS.forEach(k => f[k].value = clickId(k)); f.page.value = location.pathname;
@@ -104,10 +109,10 @@ document.querySelectorAll('.lead-form').forEach(form => {
       status.className = 'form-status'; status.textContent = 'Your email app should open with your request. Send it to complete, or call (954) 895-8504.';
       return;
     }
-    submit.disabled = true; submit.textContent = 'Sending…'; status.className = 'form-status'; status.textContent = '';
+    submit.disabled = true; submit.textContent = L('Sending…', 'Enviando…'); status.className = 'form-status'; status.textContent = '';
     try {
       const d = new FormData(form); d.delete('_gotcha');
-      d.append('_subject', 'New estimate request: ' + (f.service.value || 'website')); d.append('_template', 'table'); d.append('_captcha', 'false');
+      d.append('_subject', 'New estimate request: ' + (f.service.value || 'website') + L('', ' (Spanish)')); d.append('_template', 'table'); d.append('_captcha', 'false');
       // ponytail: FormSubmit takes ~20-25s to answer; keepalive lets the request finish in the background,
       // and we confirm after 3s unless it already failed (offline/rejected). Switch backend if leads go missing.
       const req = fetch('https://formsubmit.co/ajax/' + endpoint, {method: 'POST', body: d, headers: {Accept: 'application/json'}, keepalive: true})
@@ -115,12 +120,12 @@ document.querySelectorAll('.lead-form').forEach(form => {
       await Promise.race([req, new Promise(ok => setTimeout(ok, 3000))]); req.catch(() => {});
       form.dataset.sent = '1';
       dataLayer.push({event: 'generate_lead', form_service: f.service.value, project_type: f.project_type.value}); // fired only after a confirmed submission
-      form.reset(); submit.textContent = 'Sent';
-      status.className = 'form-status ok'; status.textContent = 'Thank you! Your request was received. We will contact you shortly.';
+      form.reset(); submit.textContent = L('Sent', 'Enviado');
+      status.className = 'form-status ok'; status.textContent = L('Thank you! Your request was received. We will contact you shortly.', '¡Gracias! Recibimos tu solicitud. Te contactaremos pronto.');
       status.focus?.();
     } catch (_) {
-      submit.disabled = false; submit.textContent = 'Send request';
-      status.className = 'form-status bad'; status.textContent = 'Something went wrong. Please call (954) 895-8504 or email newlifefurnituremfg@gmail.com.';
+      submit.disabled = false; submit.textContent = L('Send request', 'Enviar solicitud');
+      status.className = 'form-status bad'; status.textContent = L('Something went wrong. Please call or text (954) 895-8504.', 'Algo salió mal. Llama o envía un SMS al (954) 895-8504.');
     }
   });
 });

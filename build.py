@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static site generator for New Life Furniture. Run: python3 build.py  -> writes HTML into this folder.
 Edit content in PAGES / SERVICES below; layout lives in page()."""
-import json, os, html
+import json, os, html, re
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -22,6 +22,7 @@ BIZ = dict(
     instagram="https://www.instagram.com/newlifefurnituremfg",
 )
 WA_TEXT = "Hi%20New%20Life%20Furniture%20Mfg.%2C%20I%27d%20like%20a%20free%20estimate."
+SMS = f'sms:{BIZ["tel"]}?&amp;body={WA_TEXT}'  # "?&" works on both iOS and Android
 GTM_ID = "GTM-NW3P7QNL"        # existing container found on the live site
 FORMSPREE_ID = "newlifefurnitureads@gmail.com"             # FormSubmit alias (formsubmit.co/ajax/<alias>) for newlifefurniture@gmail.com
 
@@ -81,7 +82,7 @@ def img(name, alt, sizes="(min-width: 900px) 50vw, 100vw", eager=False, cls=""):
             f'sizes="{sizes}" width="{w}" height="{h}" alt="{e(alt)}" {load}{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>')
 
 def cta_row(dark=False):
-    return (f'<div class="cta-row"><a class="btn btn-primary" href="/contact-new-life-furniture-miami/">Request a Free Estimate</a>'
+    return (f'<div class="cta-row"><a class="btn btn-primary" href="{SMS}" data-ev="cta">Text Us for a Free Estimate</a>'
             f'<a class="btn {"btn-ghost-light" if dark else "btn-ghost"}" href="tel:{BIZ["tel"]}" data-ev="cta">Call {BIZ["phone"]}</a></div>')
 
 def faq(items):
@@ -97,7 +98,7 @@ SERVICE_OPTS = ["Furniture reupholstery", "Custom upholstered furniture", "Booth
                 "Draperies & window treatments", "Furniture refinishing", "Other"]
 
 def form(preselect=""):
-    opts = "".join(f'<option{" selected" if o == preselect else ""}>{o}</option>' for o in SERVICE_OPTS)
+    opts = "".join(f'<option value="{e(o)}"{" selected" if o == preselect else ""}>{e(o)}</option>' for o in SERVICE_OPTS)
     return f'''<form class="lead-form" novalidate data-endpoint="{FORMSPREE_ID}">
   <h3 class="form-title">Request a free estimate</h3>
   <p class="form-sub">Tell us about your piece or project. Most requests take less than a minute.</p>
@@ -147,7 +148,7 @@ def testimonials(n=4):
     return f'<section class="section sand"><div class="wrap"><p class="eyebrow">Client words</p><div class="car" data-car><div class="row-head"><h2>What our clients say</h2>{car_ctrl("quotes", "review")}</div><div class="quotes car-track" id="quotes" tabindex="0" aria-label="Client reviews">{q}</div></div></div></section>'
 
 PROCESS = [
-    ("Tell us about the piece", "Call, send the form, or share photos. We'll ask about size, use, and the look you want."),
+    ("Tell us about the piece", "Text us photos, call, or send the form. We'll ask about size, use, and the look you want."),
     ("Consultation & fabric", "We review the furniture and help you choose fabric, leather, vinyl, or marine-grade material for how it will be used."),
     ("Clear written estimate", "You receive a free estimate with scope and timing before any work begins."),
     ("Crafted in our Miami shop", "Our craftsmen rebuild, re-pad, and upholster by hand, then deliver the finished piece."),
@@ -164,7 +165,7 @@ def process():
     return f'''<section class="section process"><div class="wrap process-grid">
   <div class="process-intro"><p class="eyebrow">How it works</p><h2>From first call to finished piece in <em>4 simple steps</em></h2>
   <p class="lead">No surprises: you see the fabric, the price, and the timeline before we start.</p>
-  <a class="btn btn-primary" href="/contact-new-life-furniture-miami/">Start with step 1</a></div>
+  <a class="btn btn-primary" href="{SMS}" data-ev="process">Text us to start</a></div>
   <ol class="timeline">{s}</ol>
 </div></section>'''
 
@@ -173,7 +174,7 @@ def final_cta(title="Ready to give your furniture a new life?"):
   <div><p class="eyebrow">Free estimates</p><h2>{title}</h2>
   <p class="lead">Send a few photos and details. We'll review them and get back to you with next steps.</p>
   {angi_badge("on-dark")}
-  <ul class="contact-list"><li><a href="tel:{BIZ["tel"]}" data-ev="final">{BIZ["phone"]}</a></li><li><a href="mailto:{BIZ["email"]}" data-ev="final">{BIZ["email"]}</a></li><li>{BIZ["street"]}, {BIZ["city"]}, {BIZ["region"]} {BIZ["zip"]}</li></ul></div>
+  <ul class="contact-list"><li><a href="{SMS}" data-ev="final">Text us</a></li><li><a href="tel:{BIZ["tel"]}" data-ev="final">{BIZ["phone"]}</a></li><li><a href="mailto:{BIZ["email"]}" data-ev="final">{BIZ["email"]}</a></li><li>{BIZ["street"]}, {BIZ["city"]}, {BIZ["region"]} {BIZ["zip"]}</li></ul></div>
   {form()}
 </div></section>'''
 
@@ -190,7 +191,7 @@ def service_page(s):
     <p class="lead">{s["lead"]}</p>
     <ul class="ticks">{"".join(f"<li>{t}</li>" for t in s["ticks"])}</ul>
     {angi_badge("on-dark", lazy=False)}
-    <a class="btn btn-ghost-light" href="tel:{BIZ["tel"]}" data-ev="hero">Call {BIZ["phone"]}</a>
+    <div class="cta-row"><a class="btn btn-primary" href="{SMS}" data-ev="hero">Text Us</a><a class="btn btn-ghost-light" href="tel:{BIZ["tel"]}" data-ev="hero">Call {BIZ["phone"]}</a></div>
   </div>
   <div class="lp-form">{form(s["service"])}</div>
 </div></section>
@@ -220,6 +221,10 @@ NAV = [("/upholstery-re-upholstery/", "Furniture Reupholstery"), ("/custom-uphol
 
 N_SERV = 7  # number of service pages at the start of NAV
 
+def HREFLANG(path):
+    en, es = SITE + path, SITE + "/es" + path
+    return "".join(f'\n<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in (("en", en), ("es", es), ("x-default", en)))
+
 def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noindex=False, preload_sizes="(min-width: 900px) 50vw, 100vw"):
     url = SITE + path
     cur = lambda h: ' aria-current="page"' if h == path else ""
@@ -228,7 +233,8 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
     nav = (f'<li class="has-sub"><button class="sub-btn{" active" if in_services else ""}" aria-expanded="false" aria-controls="sub-services">Services<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>'
            f'<ul class="sub" id="sub-services">{subs}</ul></li>'
            + "".join(f'<li><a href="{h}"{cur(h)}>{t}</a></li>' for h, t in NAV[N_SERV:])
-           + f'<li><a href="/contact-new-life-furniture-miami/"{cur("/contact-new-life-furniture-miami/")}>Contact</a></li>')
+           + f'<li><a href="/contact-new-life-furniture-miami/"{cur("/contact-new-life-furniture-miami/")}>Contact</a></li>'
+           + ("" if noindex else f'<li><a class="lang" href="/es{path}" hreflang="es" lang="es">Español</a></li>'))
     graph = [BUSINESS_SCHEMA, {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BIZ["name"]}]
     if crumb:
         graph.append({"@type": "BreadcrumbList", "itemListElement": [
@@ -244,7 +250,7 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}
+{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">' + HREFLANG(path)}
 <meta property="og:type" content="website"><meta property="og:site_name" content="{BIZ["name"]}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/img/og.jpg"><meta property="og:locale" content="en_US">
@@ -263,10 +269,11 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">Skip to content</a>
+{"" if noindex else f'<a class="lang-bar" href="/es{path}" hreflang="es" lang="es">¿Hablas español? <b>Ver página en español</b></a>'}
 <header class="site-header"><div class="wrap header-in">
   <a class="logo" href="/" aria-label="New Life Furniture Mfg. home"><img src="/img/logo.png" width="768" height="294" alt="New Life Furniture Mfg."></a>
   <nav class="nav" aria-label="Main"><ul id="menu">{nav}</ul></nav>
-  <div class="header-cta"><a class="call-btn" href="tel:{BIZ["tel"]}" data-ev="header" aria-label="Call {BIZ["phone"]}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg><span>{BIZ["phone"]}</span></a><a class="btn btn-primary btn-sm" href="/contact-new-life-furniture-miami/">Free Estimate</a></div>
+  <div class="header-cta"><a class="call-btn" href="tel:{BIZ["tel"]}" data-ev="header" aria-label="Call {BIZ["phone"]}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg><span>{BIZ["phone"]}</span></a><a class="btn btn-primary btn-sm" href="{SMS}" data-ev="header">Text Us</a></div>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
 </div></header>
 <main id="main">{body}</main>
@@ -275,11 +282,11 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
   <p>Custom upholstery, reupholstery, and fabrication for homes and businesses across South Florida for more than 30 years.</p></div>
   <div><h2 class="foot-h">Services</h2><ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV[:N_SERV])}<li><a href="/upholstery-re-upholstery/#refinishing">Refinishing</a></li></ul></div>
   <div><h2 class="foot-h">Visit or call</h2><address>{BIZ["name"]}<br>{BIZ["street"]}<br>{BIZ["city"]}, {BIZ["region"]} {BIZ["zip"]}<br>{BIZ["hours"]}</address>
-  <ul><li><a href="tel:{BIZ["tel"]}" data-ev="footer">{BIZ["phone"]}</a></li><li><a href="mailto:{BIZ["email"]}" data-ev="footer">{BIZ["email"]}</a></li><li><a href="{BIZ["instagram"]}" rel="noopener" target="_blank">Instagram</a></li><li><a href="{BIZ["review"]}" rel="noopener" target="_blank" data-ev="footer">Leave us a review</a></li></ul></div>
-</div><div class="wrap foot-bottom"><p>© <span id="yr">2026</span> {BIZ["name"]} · Miami, Florida</p><p><a href="/contact-new-life-furniture-miami/">Request an estimate</a></p></div></footer>
+  <ul><li><a href="{SMS}" data-ev="footer">Text us</a></li><li><a href="tel:{BIZ["tel"]}" data-ev="footer">{BIZ["phone"]}</a></li><li><a href="mailto:{BIZ["email"]}" data-ev="footer">{BIZ["email"]}</a></li><li><a href="{BIZ["instagram"]}" rel="noopener" target="_blank">Instagram</a></li><li><a href="{BIZ["review"]}" rel="noopener" target="_blank" data-ev="footer">Leave us a review</a></li></ul></div>
+</div><div class="wrap foot-bottom"><p>© <span id="yr">2026</span> {BIZ["name"]} · Miami, Florida</p><p><a href="{SMS}" data-ev="footer">Text us for an estimate</a></p></div></footer>
 <div class="wa-wrap"><p class="wa-bubble" role="status"><button type="button" class="wa-close" aria-label="Dismiss">×</button><strong>Questions about your project?</strong><span>Send us photos on WhatsApp for a quick quote.</span></p>
 <a class="wa-float" href="https://wa.me/{BIZ["whatsapp"]}?text={WA_TEXT}" target="_blank" rel="noopener" data-ev="float" aria-label="Chat with us on WhatsApp"><span class="wa-icon"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 00-11.2 19.6L3 29l6.6-1.7A13 13 0 1016 3zm0 23.7a10.7 10.7 0 01-5.5-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1116 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 01-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 00-.9.4 3.7 3.7 0 00-1.1 2.7 6.4 6.4 0 001.3 3.4 14.6 14.6 0 005.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 002.2-1.6 2.8 2.8 0 00.2-1.6c0-.2-.3-.3-.6-.5z"/></svg></span><span class="wa-label">Chat on WhatsApp</span><span class="wa-dot" aria-hidden="true"></span></a></div>
-<a class="mobile-call" href="tel:{BIZ["tel"]}" data-ev="sticky"><span>Call now</span></a><a class="mobile-quote" href="/contact-new-life-furniture-miami/">Free estimate</a>
+<a class="mobile-call" href="tel:{BIZ["tel"]}" data-ev="sticky"><span>Call now</span></a><a class="mobile-quote" href="{SMS}" data-ev="sticky">Text us</a>
 <script src="/main.js" defer></script>
 </body>
 </html>'''
@@ -454,7 +461,7 @@ def home():
     gal = "".join(f'<figure>{img(g, a, "(min-width: 900px) 25vw, 50vw")}</figure>' for g, a in [
         ("armchair", ""), ("booths", ""), ("yacht", ""), ("reception", ""),
         ("outdoor2", ""), ("whaler", ""), ("diningset", ""), ("drapes2", "")])
-    faqs = [("Do you offer free estimates?", "Yes. Send photos through the form or call us and we'll provide a free, no-obligation estimate."),
+    faqs = [("Do you offer free estimates?", "Yes. Text us photos, call, or send the form and we'll provide a free, no-obligation estimate."),
             ("What areas do you serve?", "We're based in Miami and serve residential and commercial clients across South Florida."),
             ("Do you work with businesses as well as homeowners?", "Yes. We serve homeowners, designers, and contractors, plus restaurants, hotels, hospitals, medical offices, retirement communities, and universities."),
             ("What materials can I choose from?", "Fine fabrics, leather, vinyl, marine-grade materials, and outdoor performance fabrics. We'll help you choose for the way the piece will be used."),
@@ -527,7 +534,7 @@ def contact():
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
 <h1>Request a free estimate</h1>
 <p class="lead">Tell us about your furniture or project. Photos help us give you a faster, more accurate estimate. You can also text or email them after you submit.</p>
-<ul class="contact-list big"><li><span>Call</span><a href="tel:{BIZ["tel"]}" data-ev="contact">{BIZ["phone"]}</a></li>
+<ul class="contact-list big"><li><span>Text</span><a href="{SMS}" data-ev="contact">{BIZ["phone"]}</a></li><li><span>Call</span><a href="tel:{BIZ["tel"]}" data-ev="contact">{BIZ["phone"]}</a></li>
 <li><span>Email</span><a href="mailto:{BIZ["email"]}" data-ev="contact">{BIZ["email"]}</a></li><li><span>Workshop</span>{BIZ["street"]}<br>{BIZ["city"]}, {BIZ["region"]} {BIZ["zip"]}</li><li><span>Hours</span>{BIZ["hours"]}</li></ul>
 <p class="fine">Serving homes and businesses across South Florida.</p></div>
 <div class="lp-form">{form()}</div></div></section>
@@ -543,6 +550,52 @@ def notfound():
 
 BASE = os.environ.get("BASE", "")  # preview build under a sub-path, e.g. BASE=/new-life-furniture (noindex, no GTM)
 
+# ---------- Spanish ----------
+# /es/ pages are the English pages with every visible string looked up in es.json, so layout and content never drift apart.
+# A new or edited English string without a translation stops the build.
+ES = json.load(open(ROOT / "es.json"))
+WA_TEXT_ES = "Hola%20New%20Life%20Furniture%20Mfg.%2C%20quiero%20un%20estimado%20gratis."
+ES_ATTRS = re.compile(r'\b(alt|aria-label|placeholder|title|content)="([^"]*)"')
+missing = set()
+
+def tr(text):
+    key = " ".join(html.unescape(text).split())
+    if not re.search(r"[A-Za-z]{2}", key): return text
+    if key not in ES: missing.add(key); return text
+    lead, trail = text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
+    return lead + html.escape(ES[key], quote=False) + trail
+
+def tr_ld(o, path):
+    if isinstance(o, list): return [tr_ld(x, path) for x in o]
+    if isinstance(o, dict):
+        o = {k: tr_ld(v, path) for k, v in o.items()}
+        if o.get("@type") == "ListItem" and "item" in o: o["item"] = o["item"].replace(SITE, SITE + "/es", 1)
+        if o.get("@type") == "Service": o["url"] = SITE + "/es" + path
+        return o
+    return ES.get(o, o) if isinstance(o, str) else o
+
+def to_es(path, page_html):
+    out = []
+    page_html = page_html.replace(WA_TEXT, WA_TEXT_ES)
+    page_html = re.sub(r'<a class="lang-bar".*?</a>', "", page_html)
+    page_html = page_html.replace(f'<a class="lang" href="/es{path}" hreflang="es" lang="es">Español</a>', f'<a class="lang" href="@{path}" hreflang="en" lang="en">English</a>')
+    for tok in re.split(r'(<script.*?</script>|<!--.*?-->|<[^>]+>)', page_html, flags=re.S):
+        if tok.startswith('<script type="application/ld+json">'):
+            ld = json.loads(tok[len('<script type="application/ld+json">'):-len("</script>")])
+            tok = '<script type="application/ld+json">' + json.dumps(tr_ld(ld, path), ensure_ascii=False) + "</script>"
+        elif tok.startswith("<"):
+            if not tok.startswith(("<script", "<!")):
+                is_text = not tok.startswith("<meta") or re.search(r'name="description"|property="og:(title|description)"', tok)
+                tok = ES_ATTRS.sub(lambda m: f'{m[1]}="{tr(m[2]).replace(chr(34), "&quot;")}"' if is_text and not (m[1] == "content" and not tok.startswith("<meta")) else m[0], tok)
+                tok = re.sub(r'(<a\b[^>]*\bhref=")/', r'\1/es/', tok).replace('href="@/', 'href="/')
+        elif tok != "English": tok = tr(tok)
+        out.append(tok)
+    h = "".join(out)
+    for a, b in (('<html lang="en">', '<html lang="es">'), (f'rel="canonical" href="{SITE}{path}"', f'rel="canonical" href="{SITE}/es{path}"'),
+                 (f'og:url" content="{SITE}{path}"', f'og:url" content="{SITE}/es{path}"'), ('content="en_US"', 'content="es_US"')):
+        assert h.count(a) == 1, (path, a); h = h.replace(a, b)
+    return h.replace("hl=en&amp;output", "hl=es&amp;output")
+
 def write(path, content):
     if BASE:
         content = content.replace('="/', f'="{BASE}/').replace(' /img/', f' {BASE}/img/').replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
@@ -553,6 +606,8 @@ def write(path, content):
 if __name__ == "__main__":
     pages = {"/": home(), "/projects/": projects(), "/about/": about(), "/contact-new-life-furniture-miami/": contact(), "/404.html": notfound()}
     for s in SERVICES: pages[s["path"]] = service_page(s)
+    pages.update({"/es" + p: to_es(p, c) for p, c in list(pages.items()) if p != "/404.html"})
+    if missing: raise SystemExit("es.json is missing translations for:\n" + "\n".join(sorted(missing)))
     for p, c in pages.items(): write(p, c)
     urls = [p for p in pages if p != "/404.html"]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
