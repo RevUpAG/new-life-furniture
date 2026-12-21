@@ -387,7 +387,7 @@ SERVICES = [
        ("Do you handle large or multi-location projects?", "Contact us with the scope and we'll discuss capacity and timing for your project.")],
   related=[R_BOOTH, R_CUST, R_DRP]),
  dict(path="/booths-banquettes/", crumb="Booths & Banquettes", service="Booths & banquettes",
-  title="Custom Restaurant Booths & Banquettes Miami | New Life Furniture Mfg.",
+  title="Restaurant Booths & Banquettes Miami | New Life Furniture",
   desc="Custom-built restaurant booths and banquettes plus booth reupholstery in Miami and South Florida. Kiln-dried hardwood frames, any style. Free estimates.",
   h1="Custom booths and banquettes, built to last",
   lead="We design and build booths and banquettes in virtually any style for restaurants, bars, hotels, and homes, and we reupholster existing booths to make them look new again.",
@@ -420,7 +420,7 @@ SERVICES = [
        ("How do I get an estimate?", "Send photos of the seats or cushions, approximate sizes, and your boat's location using the form, or call us.")],
   related=[R_OUT, R_REUP, R_COM]),
  dict(path="/outdoor-cushions/", crumb="Outdoor Cushions", service="Outdoor cushions",
-  title="Custom Outdoor & Patio Cushions Miami | New Life Furniture Mfg.",
+  title="Custom Patio & Outdoor Cushions Miami | New Life Furniture",
   desc="Custom outdoor and patio cushions made in Miami with performance fabrics such as Sunbrella. Replacement cushions for homes, condos, and hotels. Free estimates.",
   h1="Custom outdoor and patio cushions",
   lead="Replace faded, flattened patio cushions with custom-made ones that fit your furniture exactly, sewn in outdoor performance fabrics that stand up to the Florida sun.",
@@ -436,7 +436,7 @@ SERVICES = [
        ("Do you make cushions for hotels and condos?", "Yes. We handle residential and commercial outdoor seating.")],
   related=[R_MAR, R_REUP, R_DRP]),
  dict(path="/draperies/", crumb="Custom Draperies", service="Draperies & window treatments",
-  title="Custom Draperies & Window Treatments Miami | New Life Furniture Mfg.",
+  title="Custom Drapes & Curtains in Miami | New Life Furniture",
   desc="Custom draperies, blinds, shades, and window treatments for homes and businesses in Miami and South Florida. Fabrication and installation. Free estimates.",
   h1="Custom draperies and window treatments",
   lead="Tailored draperies, shades, and blinds that add privacy, control light, and finish a room, for homes and commercial interiors across South Florida.",
@@ -568,7 +568,7 @@ def tr(text):
 def tr_ld(o, path):
     if isinstance(o, list): return [tr_ld(x, path) for x in o]
     if isinstance(o, dict):
-        o = {k: tr_ld(v, path) for k, v in o.items()}
+        o = {k: v if k in ("@type", "@id", "@context") else tr_ld(v, path) for k, v in o.items()}  # schema keywords are never translated
         if o.get("@type") == "ListItem" and "item" in o: o["item"] = o["item"].replace(SITE, SITE + "/es", 1)
         if o.get("@type") == "Service": o["url"] = SITE + "/es" + path
         return o
