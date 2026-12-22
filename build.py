@@ -465,6 +465,7 @@ def home():
             ("What areas do you serve?", "We're based in Miami and serve residential and commercial clients across South Florida."),
             ("Do you work with businesses as well as homeowners?", "Yes. We serve homeowners, designers, and contractors, plus restaurants, hotels, hospitals, medical offices, retirement communities, and universities."),
             ("What materials can I choose from?", "Fine fabrics, leather, vinyl, marine-grade materials, and outdoor performance fabrics. We'll help you choose for the way the piece will be used."),
+            ("How much does reupholstery cost in Miami?", "It depends on the size and style of the piece, the yardage, the material, and any frame or cushion repairs. Text us photos and we'll send a free written estimate."),
             ("Is reupholstering worth it?", "For well-built furniture you love, usually yes. We'll give you an honest recommendation with your estimate.")]
     body = f'''
 <section class="hero">
@@ -472,7 +473,7 @@ def home():
   <div class="hero-award" aria-hidden="true">{ANGI.format("")}</div>
   <div class="wrap hero-grid"><div class="hero-copy">
     <p class="eyebrow">Miami upholstery workshop · 30+ years</p>
-    <h1>Custom upholstery that gives your furniture a <em>new life</em></h1>
+    <h1>Furniture reupholstery and custom upholstery in <em>Miami</em></h1>
     <p class="lead">Reupholstery, custom furniture, booths, marine seating, and draperies for homes and businesses across South Florida, handcrafted in our Miami shop.</p>
     {cta_row(dark=True)}
     <ul class="trust"><li class="trust-angi">{ANGI.format("")}<span><strong>Angi</strong> Super Service Award 2025</span></li><li><strong>30+</strong> years of craftsmanship</li><li><strong>Residential</strong> &amp; commercial</li><li><strong>Free</strong> estimates</li></ul>
@@ -483,6 +484,10 @@ def home():
   <a class="path" href="/upholstery-re-upholstery/"><p class="eyebrow">For homeowners</p><h2>Restore the pieces you love</h2><p>Sofas, chairs, heirlooms, outdoor cushions, and draperies.</p><span class="link">Residential services <span aria-hidden="true">→</span></span></a>
   <a class="path dark" href="/commercial/"><p class="eyebrow">For businesses</p><h2>Seating built for heavy use</h2><p>Restaurants, hotels, healthcare, senior living, universities.</p><span class="link">Commercial services <span aria-hidden="true">→</span></span></a>
 </div></section>
+<section class="section"><div class="wrap narrow"><p class="eyebrow">Reupholstery in Miami</p><h2>Who reupholsters furniture in Miami?</h2>
+  <p>New Life Furniture Mfg. is an upholstery workshop at 380 NE 56th St, Miami, that reupholsters sofas, chairs, sectionals, and dining sets by hand.</p>
+  <p>We strip the piece to the frame, repair joints and springs, replace worn foam, and recover it in the fabric, leather, or vinyl you choose. You get a free written estimate before any work begins.</p>
+  <a class="link" href="/upholstery-re-upholstery/">See what furniture reupholstery includes and what affects the cost <span aria-hidden="true">→</span></a></div></section>
 <section class="section"><div class="wrap"><p class="eyebrow">What we do</p><h2>Upholstery and fabrication services</h2><div class="bento">{cards}</div></div></section>
 <section class="section dark"><div class="wrap"><div class="row-head"><div><p class="eyebrow">Our work</p><h2>Recent projects</h2></div>{car_ctrl("home-gal", "photo", light=True)}</div><div class="car" data-car><div class="mosaic car-track" id="home-gal">{gal}</div></div><p class="center"><a class="link light" href="/projects/">View all projects <span aria-hidden="true">→</span></a></p></div></section>
 <section class="section"><div class="wrap split">
