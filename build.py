@@ -280,7 +280,7 @@ def page(path, title, desc, body, crumb=None, extra_schema=(), preload=None, noi
 <footer class="site-footer"><div class="wrap foot-grid">
   <div><img class="foot-logo" src="/img/logo.png" width="768" height="294" alt="New Life Furniture Mfg." loading="lazy">{angi_badge("on-dark foot-angi")}
   <p>Custom upholstery, reupholstery, and fabrication for homes and businesses across South Florida for more than 30 years.</p></div>
-  <div><h2 class="foot-h">Services</h2><ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV[:N_SERV])}<li><a href="/upholstery-re-upholstery/#refinishing">Refinishing</a></li></ul></div>
+  <div><h2 class="foot-h">Services</h2><ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV[:N_SERV])}<li><a href="/upholstery-re-upholstery/#refinishing">Refinishing</a></li><li><a href="/fabric-care-guide/">Fabric Care Guide</a></li></ul></div>
   <div><h2 class="foot-h">Visit or call</h2><address>{BIZ["name"]}<br>{BIZ["street"]}<br>{BIZ["city"]}, {BIZ["region"]} {BIZ["zip"]}<br>{BIZ["hours"]}</address>
   <ul><li><a href="{SMS}" data-ev="footer">Text us</a></li><li><a href="tel:{BIZ["tel"]}" data-ev="footer">{BIZ["phone"]}</a></li><li><a href="mailto:{BIZ["email"]}" data-ev="footer">{BIZ["email"]}</a></li><li><a href="{BIZ["instagram"]}" rel="noopener" target="_blank">Instagram</a></li><li><a href="{BIZ["review"]}" rel="noopener" target="_blank" data-ev="footer">Leave us a review</a></li></ul></div>
 </div><div class="wrap foot-bottom"><p>© <span id="yr">2026</span> {BIZ["name"]} · Miami, Florida</p><p><a href="{SMS}" data-ev="footer">Text us for an estimate</a></p></div></footer>
@@ -549,6 +549,24 @@ def contact():
     return page("/contact-new-life-furniture-miami/", "Contact & Free Estimate | New Life Furniture Mfg. Miami",
                 f"Request a free upholstery estimate from New Life Furniture Mfg. in Miami. Call {BIZ['phone']} or send photos and project details online.", body, "Contact")
 
+def fabric_guide():
+    faqs = [("What does cleaning code W mean on upholstery?", "It means you can use a water-based cleaner. Do not use solvent."),
+            ("What does cleaning code S mean on upholstery?", "It means solvent only. Water can stain the fabric.")]
+    ext = lambda t, u: f'<a class="link" href="{u}" target="_blank" rel="noopener">{t}</a>'
+    rows = "".join(f'<tr><th scope="row">{c}</th><td>{t}</td></tr>' for c, t in (("W", "Water-based cleaner only"), ("S", "Water-free solvent only"), ("WS", "Either one"), ("X", "Vacuum or light brushing only")))
+    body = f'''<section class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Fabric Care Guide</span></nav>
+<h1>Upholstery cleaning codes (W, S, WS, X) and outdoor fabric care</h1><p class="lead">W means water-based cleaner. S means solvent only. WS means either one. X means vacuum only. Look for the code on the tag before you clean.</p></div></section>
+<section class="section"><div class="wrap narrow">
+<h2>What each cleaning code means</h2><table class="care"><thead><tr><th scope="col">Code</th><th scope="col">What you can use</th></tr></thead><tbody>{rows}</tbody></table>
+<p>Sources: {ext("Bane-Clene", "https://www.baneclene.com/professionals/Content.aspx?xps=NTUw")} and {ext("Kothea", "https://www.kothea.com/2013/12/29/fabric-care-symbols-textile-abbreviations/")}. <span>Test any cleaner on a hidden spot first.</span></p>
+<h2>How many double rubs does a fabric need?</h2><p>A double rub is one back-and-forth pass of a test cloth over the fabric. The Association for Contract Textiles sets 15,000 for low-traffic spaces and 30,000 for high-traffic public spaces. These are commercial guidelines, not rules for homes, and they do not predict how many years a fabric will last.</p><p>Source: {ext("ACT indoor guidelines", "https://contracttextiles.org/wp-content/uploads/2025/03/1_act_performance_guidelines_overview_woven_indoor_feb2025.pdf")}</p>
+<h2>Outdoor fabric in sun and humidity</h2><p>For outdoor fabric, the same association asks for a color grade of at least 3 after 1,000 hours of light.</p><p>Source: {ext("ACT outdoor guidelines", "https://contracttextiles.org/wp-content/uploads/2025/03/2_act_performance_guidelines_overview_woven_outdoor_feb2025.pdf")}</p>
+<h2>How to remove mildew from outdoor cushions</h2><p>Mildew can grow on the dirt left on acrylic fabric. Brush off dirt often, rinse and air dry.</p><p>For mildew on its acrylic fabric, Sunbrella gives a mix of 1 cup of bleach and 1/4 cup of mild soap per gallon of water. Leave it 15 minutes, rinse fully and air dry.</p><p>Each maker gives a different mix, so follow the care sheet for your fabric. Never mix bleach with other cleaners, and keep it away from other fabrics.</p><p>Sources: {ext("Sunbrella care guide", "https://www.sunbrella.com/clean-sunbrella-marine-upholstery")} and {ext("Outdura care guide", "https://usa.sattler.com/fileadmin/user_upload/outdura/_files/Downloads/Outdura_Clean_Care_2022.pdf")}</p>
+<h2>When cleaning is not enough</h2><p>If the foam holds water or the fabric tears, cleaning will not fix it. We make <a class="link" href="/outdoor-cushions/">outdoor cushions</a> and do <a class="link" href="/upholstery-re-upholstery/">furniture reupholstery</a> in Miami.</p>
+{faq(faqs)}</div></section>{final_cta()}'''
+    return page("/fabric-care-guide/", "Upholstery Cleaning Codes W, S, WS, X | New Life Furniture",
+                "What upholstery cleaning codes W, S, WS and X mean, how many double rubs a fabric needs, and how to remove mildew from outdoor cushions. With sources.", body, "Fabric Care Guide", [faq_schema(faqs)])
+
 def notfound():
     body = f'<section class="page-hero"><div class="wrap narrow"><h1>Page not found</h1><p class="lead">The page you are looking for has moved. Try one of our services below or request an estimate.</p>{cta_row()}<div class="cards" style="margin-top:3rem">{"".join(card(*c) for c in [R_REUP, R_COM, R_MAR])}</div></div></section>'
     return page("/404.html", "Page not found | New Life Furniture Mfg.", "Page not found.", body, noindex=True)
@@ -610,7 +628,7 @@ def write(path, content):
     out.parent.mkdir(parents=True, exist_ok=True); out.write_text(content)
 
 if __name__ == "__main__":
-    pages = {"/": home(), "/projects/": projects(), "/about/": about(), "/contact-new-life-furniture-miami/": contact(), "/404.html": notfound()}
+    pages = {"/": home(), "/projects/": projects(), "/about/": about(), "/contact-new-life-furniture-miami/": contact(), "/fabric-care-guide/": fabric_guide(), "/404.html": notfound()}
     for s in SERVICES: pages[s["path"]] = service_page(s)
     pages.update({"/es" + p: to_es(p, c) for p, c in list(pages.items()) if p != "/404.html"})
     if missing: raise SystemExit("es.json is missing translations for:\n" + "\n".join(sorted(missing)))
